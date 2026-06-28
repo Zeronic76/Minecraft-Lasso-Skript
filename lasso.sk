@@ -25,7 +25,7 @@ function isLassoTool(p: player) :: boolean:
     return false
 
 function isAllowed(typeName: text) :: boolean:
-    if {_typeName} is "cow" or "pig" or "chicken" or "sheep" or "rabbit" or "goat" or "wolf" or "bat" or "donkey" or "mule" or "horse" or "bee":
+    if {_typeName} is "cow" or "pig" or "chicken" or "sheep" or "rabbit" or "goat" or "wolf" or "bat" or "donkey" or "mule" or "horse" or "bee" or "villager":
         return true
     return false
 
@@ -59,7 +59,7 @@ on right click on entity:
 
     set {_typeName} to "%type of {_e}%"
 
-    if {_typeName} does not contain "cow" or "pig" or "chicken" or "sheep" or "rabbit" or "goat" or "wolf" or "bat" or "donkey" or "mule" or "horse" or "bee":
+    if {_typeName} does not contain "cow" or "pig" or "chicken" or "sheep" or "rabbit" or "goat" or "wolf" or "bat" or "donkey" or "mule" or "horse" or "bee" or "villager":
         delete metadata tag "lassodelay" of {_p}
         send "&cDieses Tier (%{_typeName}%) kann nicht gefangen werden." to {_p}
         stop
@@ -93,6 +93,8 @@ on right click on entity:
         set {lasso.type::%u({_p})%} to "horse"
     else if {_typeName} contains "bee":
         set {lasso.type::%u({_p})%} to "bee"
+    else if {_typeName} contains "villager":
+        set {lasso.type::%u({_p})%} to "villager"
 
     if custom name of {_e} is set:
         set {lasso.name::%u({_p})%} to custom name of {_e}
@@ -159,6 +161,9 @@ on left click:
     else if {_typeName} is "bee":
         spawn 1 bee at {_loc}
         set {_spawned} to last spawned entity
+    else if {_typeName} is "villager":
+        spawn 1 villager at {_loc}
+        set {_spawned} to last spawned entity
 
     if {_spawned} is set:
         if {lasso.name::%u({_p})%} is not "":
@@ -175,4 +180,3 @@ on quit:
     set {lasso.active::%u(player)%} to false
     set {lasso.type::%u(player)%} to ""
     set {lasso.name::%u(player)%} to ""
-    
