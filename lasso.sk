@@ -1,0 +1,178 @@
+# =========================================================
+#  Lasso Skript
+#
+# License: GNU General Public License v3.0
+# Copyright (c) 2026 Jörg Stöhrmann / Zeronic76
+#    Version: 1.0
+#
+# =========================================================
+options:
+    debug: false
+
+variables:
+    {lasso.active::*} = false
+
+function u(p: player) :: text:
+    return uuid of {_p}
+
+function isLassoTool(p: player) :: boolean:
+    set {_t} to tool of {_p}
+    if {_t} is not set:
+        return false
+    if type of {_t} is carrot on a stick:
+        if name of {_t} is "&aLasso":
+            return true
+    return false
+
+function isAllowed(typeName: text) :: boolean:
+    if {_typeName} is "cow" or "pig" or "chicken" or "sheep" or "rabbit" or "goat" or "wolf" or "bat" or "donkey" or "mule" or "horse" or "bee":
+        return true
+    return false
+
+function spawnLocInFront(p: player) :: location:
+    set {_loc} to location 3 blocks in front of {_p}
+    add 0.5 to y-coordinate of {_loc}
+    return {_loc}
+
+command /lassoitem:
+    permission: op
+    trigger:
+        set {_i} to carrot on a stick
+        set name of {_i} to "&aLasso"
+        set lore of {_i} to "&7Rechtsklick: fangen" and "&7Linksklick: freigeben"
+        give player {_i}
+
+on right click on entity:
+    set {_p} to player
+
+    set {_isLasso} to isLassoTool({_p})
+    if {_isLasso} is false:
+        stop
+
+    set {_e} to clicked entity
+    if {_e} is not set:
+        stop
+
+    if metadata tag "lassodelay" of {_p} is set:
+        stop
+    set metadata tag "lassodelay" of {_p} to true
+
+    set {_typeName} to "%type of {_e}%"
+
+    if {_typeName} does not contain "cow" or "pig" or "chicken" or "sheep" or "rabbit" or "goat" or "wolf" or "bat" or "donkey" or "mule" or "horse" or "bee":
+        delete metadata tag "lassodelay" of {_p}
+        send "&cDieses Tier (%{_typeName}%) kann nicht gefangen werden." to {_p}
+        stop
+
+    if {lasso.active::%u({_p})%} is true:
+        delete metadata tag "lassodelay" of {_p}
+        send "&cDu hast bereits ein Tier im Lasso. Linksklick zum Freilassen." to {_p}
+        stop
+
+    if {_typeName} contains "cow":
+        set {lasso.type::%u({_p})%} to "cow"
+    else if {_typeName} contains "pig":
+        set {lasso.type::%u({_p})%} to "pig"
+    else if {_typeName} contains "chicken":
+        set {lasso.type::%u({_p})%} to "chicken"
+    else if {_typeName} contains "sheep":
+        set {lasso.type::%u({_p})%} to "sheep"
+    else if {_typeName} contains "rabbit":
+        set {lasso.type::%u({_p})%} to "rabbit"
+    else if {_typeName} contains "goat":
+        set {lasso.type::%u({_p})%} to "goat"
+    else if {_typeName} contains "wolf":
+        set {lasso.type::%u({_p})%} to "wolf"
+    else if {_typeName} contains "bat":
+        set {lasso.type::%u({_p})%} to "bat"
+    else if {_typeName} contains "donkey":
+        set {lasso.type::%u({_p})%} to "donkey"
+    else if {_typeName} contains "mule":
+        set {lasso.type::%u({_p})%} to "mule"
+    else if {_typeName} contains "horse":
+        set {lasso.type::%u({_p})%} to "horse"
+    else if {_typeName} contains "bee":
+        set {lasso.type::%u({_p})%} to "bee"
+
+    if custom name of {_e} is set:
+        set {lasso.name::%u({_p})%} to custom name of {_e}
+    else:
+        set {lasso.name::%u({_p})%} to ""
+    set {lasso.active::%u({_p})%} to true
+
+    # Ersetzt das anfällige "delete" -> Teleportiert das Tier lautlos aus der Welt
+    teleport {_e} to location(x-coordinate of {_e}, -100, z-coordinate of {_e}, world of {_e})
+    send "&aEingefangen: &f%{lasso.type::%u({_p})%}%&a. Jetzt Linksklick zum Freilassen." to {_p}
+
+    wait 2 ticks
+    delete metadata tag "lassodelay" of {_p}
+
+on left click:
+    set {_p} to player
+    set {_isLasso} to isLassoTool({_p})
+    if {_isLasso} is false:
+        stop
+
+    if {lasso.active::%u({_p})%} is not true:
+        stop
+
+    set {_typeName} to {lasso.type::%u({_p})%}
+    if {_typeName} is "":
+        stop
+
+    set {_loc} to spawnLocInFront({_p})
+    set {_spawned} to nothing
+
+    if {_typeName} is "cow":
+        spawn 1 cow at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "pig":
+        spawn 1 pig at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "chicken":
+        spawn 1 chicken at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "sheep":
+        spawn 1 sheep at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "rabbit":
+        spawn 1 rabbit at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "goat":
+        spawn 1 goat at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "wolf":
+        spawn 1 wolf at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "bat":
+        spawn 1 bat at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "donkey":
+        spawn 1 donkey at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "mule":
+        spawn 1 mule at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "horse":
+        spawn 1 horse at {_loc}
+        set {_spawned} to last spawned entity
+    else if {_typeName} is "bee":
+        spawn 1 bee at {_loc}
+        set {_spawned} to last spawned entity
+
+    if {_spawned} is set:
+        if {lasso.name::%u({_p})%} is not "":
+            set custom name of {_spawned} to {lasso.name::%u({_p})%}
+            execute console command "data modify entity %uuid of {_spawned}% CustomNameVisible set value 1b"
+
+    set {lasso.active::%u({_p})%} to false
+    set {lasso.type::%u({_p})%} to ""
+    set {lasso.name::%u({_p})%} to ""
+
+    send "&aFreigelassen: &f%{_typeName}%." to {_p}
+
+on quit:
+    set {lasso.active::%u(player)%} to false
+    set {lasso.type::%u(player)%} to ""
+    set {lasso.name::%u(player)%} to ""
+    
